@@ -1,0 +1,23 @@
+version: 0.2
+
+# 배포 단계: kubectl 설치 -> kubeconfig -> 이미지 치환 -> apply (Rolling)
+phases:
+  install:
+    commands:
+      - curl -sLO "https://dl.k8s.io/release/v1.30.0/bin/linux/amd64/kubectl"
+      - chmod +x kubectl && mv kubectl /usr/local/bin/
+  pre_build:
+    commands:
+      - aws eks update-kubeconfig --region $AWS_REGION --name $CLUSTER_NAME
+      - kubectl get ns native || kubectl create namespace native
+      - IMAGE_URI=$(cat image_uri.txt)
+      - echo "배포 이미지 $IMAGE_URI"
+  build:
+    commands:
+      - sed -i "s|IMAGE_PLACEHOLDER|$IMAGE_URI|g" app/k8s/deployment.yaml
+      - kubectl apply -f app/k8s/deployment.yaml
+      - kubectl -n native rollout status deployment/cicd-demo --timeout=180s
+  post_build:
+    commands:
+      - echo "배포 완료"
+      - kubectl -n native get pods -o wide

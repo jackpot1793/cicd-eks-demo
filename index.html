@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>CI/CD Demo</title>
+  <style>
+    body { margin:0; height:100vh; display:flex; flex-direction:column;
+           align-items:center; justify-content:center; font-family:sans-serif;
+           background:#1f6feb; color:#fff; transition:background .3s; }
+    .ver { font-size:160px; font-weight:800; letter-spacing:4px; }
+    .sub { font-size:28px; opacity:.85; margin-top:10px; }
+    .host { font-size:18px; opacity:.6; margin-top:40px; }
+  </style>
+</head>
+<body>
+  <!-- 데모 시: 아래 v1 을 v2 로 바꾸고 background 색을 바꿔서 git push -->
+  <div class="ver">v1</div>
+  <div class="sub">AWS Native CI/CD &rarr; EKS</div>
+  <div class="host">CodePipeline · CodeBuild · ECR · EKS</div>
+</body>
+</html>

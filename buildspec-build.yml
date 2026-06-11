@@ -1,0 +1,25 @@
+version: 0.2
+
+# 빌드 단계: 도커 이미지 빌드 -> ECR push -> imagedefinitions/태그 전달
+phases:
+  pre_build:
+    commands:
+      - echo "ECR 로그인"
+      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+      - IMAGE_TAG=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c1-7)
+      - IMAGE_URI=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPO:$IMAGE_TAG
+  build:
+    commands:
+      - echo "이미지 빌드 $IMAGE_URI"
+      - docker build -t $IMAGE_URI app
+  post_build:
+    commands:
+      - docker push $IMAGE_URI
+      - echo $IMAGE_URI > image_uri.txt
+      - echo "빌드 완료"
+
+# Deploy 스테이지로 넘길 산출물 (이미지 URI + 매니페스트)
+artifacts:
+  files:
+    - image_uri.txt
+    - app/k8s/deployment.yaml
