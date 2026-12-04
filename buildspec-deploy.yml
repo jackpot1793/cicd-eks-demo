@@ -14,8 +14,8 @@ phases:
       - echo "배포 이미지 $IMAGE_URI"
   build:
     commands:
-      - sed -i "s|IMAGE_PLACEHOLDER|$IMAGE_URI|g" app/k8s/deployment.yaml
-      - kubectl apply -f app/k8s/deployment.yaml
+      - sed -i "s|IMAGE_PLACEHOLDER|$IMAGE_URI|g" k8s/deployment.yaml
+      - kubectl apply -f k8s/deployment.yaml
       - kubectl -n native rollout status deployment/cicd-demo --timeout=180s
   post_build:
     commands:
